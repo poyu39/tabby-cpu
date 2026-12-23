@@ -1,0 +1,37 @@
+"case","group","target","projectLeak","library","libHasSymbol","pdf","pdfHasPin"
+"main.c:110","local","now_skill_index",0,"NewScankey.h|NewScankey.c",0,"",""
+"main.c:127","local","target, pokemon",0,"",0,"",""
+"main.c:152","local","pc",0,"",0,"",""
+"pokemon.c:32","local","damage",0,"",0,"",""
+"pokemon.c:60","local","front_bmp",0,"",0,"",""
+"pokemon.c:92","local","max - min",0,"",0,"",""
+"main.c:133","library","draw_bitmap_in_buffer",0,"NewLCD.h|NewLCD.c",1,"",""
+"main.c:135","library","show_lcd_buffer",0,"NewLCD.h|NewLCD.c",1,"",""
+"main.c:176","library","draw_rectangle_in_buffer",0,"NewLCD.h|NewLCD.c",1,"",""
+"main.c:205","library","TIMER_ClearIntFlag",0,"",0,"NUC140_Technical_Reference_Manual_EN_Rev2.05.pdf#page=140",""
+"main.c:215","library","set_seg_buffer_number",0,"NewSevenSegment.h|NewSevenSegment.c",1,"",""
+"main.c:234","library","init_keypad_INT",0,"NewScankey.h|NewLCD.c",1,"Nu-LB-NUC140_User_Mannaul_EN_Rev2.0.pdf#page=6",""
+"pokemon.c:72","library","CLK_SysTickDelay",0,"clk.h|NewLCD.c",1,"",""
+"pokemon.c:100","library","draw_pixel_in_buffer",0,"NewLCD.h|NewLCD.c",1,"",""
+"MCU_init.h:10","pdf","PIN_SPI3_SS0_PD8",1,"",0,"",0
+"MCU_init.h:10+lcd","hint","PIN_SPI3_SS0_PD8",1,"NewLCD.c",0,"Nu-LB-NUC140_User_Mannaul_EN_Rev2.0.pdf#page=6",0
+"MCU_init.h:11","pdf","PIN_SPI3_SCLK_PD9",1,"",0,"",0
+"MCU_init.h:11+lcd","hint","PIN_SPI3_SCLK_PD9",1,"NewLCD.c",0,"Nu-LB-NUC140_User_Mannaul_EN_Rev2.0.pdf#page=6",1
+"MCU_init.h:12","pdf","PIN_SPI3_MISO0_PD10",1,"",0,"",0
+"MCU_init.h:12+lcd","hint","PIN_SPI3_MISO0_PD10",1,"NewLCD.c",0,"Nu-LB-NUC140_User_Mannaul_EN_Rev2.0.pdf#page=6",1
+"MCU_init.h:13","pdf","PIN_SPI3_MOSI0_PD11",1,"",0,"",0
+"MCU_init.h:13+lcd","hint","PIN_SPI3_MOSI0_PD11",1,"NewLCD.c",0,"Nu-LB-NUC140_User_Mannaul_EN_Rev2.0.pdf#page=6",1
+"main.c:90","both","TDR",0,"NUC100Series.h",0,"NUC140_Technical_Reference_Manual_EN_Rev2.05.pdf#page=62",""
+"main.c:222","both","TIMER_PERIODIC_MODE",0,"timer.h|NUC100Series.h",0,"NUC140_Technical_Reference_Manual_EN_Rev2.05.pdf#page=140",""
+"main.c:224","both","TMR3_IRQn",0,"core_cm0.h|timer.h",0,"NUC140_Technical_Reference_Manual_EN_Rev2.05.pdf#page=98",""
+"main.c:231","both","PD14",0,"NewLCD.c",1,"Nu-LB-NUC140_User_Mannaul_EN_Rev2.0.pdf#page=6",1
+"main.c:237","both","SPI3_CLOCK_FREQUENCY",1,"NewLCD.h|NVT_I2C.h|NewLCD.c",0,"",""
+"MCU_init.h:7","both","MCU_INTERFACE_SPI3",0,"NewLCD.c",0,"Nu-LB-NUC140_User_Mannaul_EN_Rev2.0.pdf#page=6",""
+"main.c:115","line","now_skill_index = now_skill_index;",0,"",0,"",""
+"main.c:153","line","show_hp(pc);",0,"NewLCD.h|NewSevenSegment.h",0,"",""
+"pokemon.c:34","line","hp = 0;",0,"",0,"",""
+"main.c:223","line","TIMER_EnableInt(TIMER3);",0,"",0,"NUC140_Technical_Reference_Manual_EN_Rev2.05.pdf#page=311",""
+"main.c:225","line","TIMER_Start(TIMER3);",0,"timer.h",1,"NUC140_Technical_Reference_Manual_EN_Rev2.05.pdf#page=311",""
+"main.c:235","line","init_seg(TRUE, 200);",0,"NewSevenSegment.h|NewScankey.c",1,"",""
+"main.c:239","line","clear_lcd_buffer();",0,"NewLCD.h|NewLCD.c",1,"",""
+"pokemon.c:108","line","draw_bitmap_in_buffer(bmp, x, y, 32, 32, FG_COLOR);",0,"NewLCD.h|NewLCD.c",1,"",""

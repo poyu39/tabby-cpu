@@ -1,0 +1,35 @@
+{
+  "idleMiB": 1309,
+  "freeMiB": 10778,
+  "hostFreeMiB": 19824,
+  "samples": 145,
+  "peakMiB": 10806,
+  "minFreeMiB": 1281,
+  "minHostFreeMiB": 8878,
+  "peakGpuPct": 83,
+  "peakTempC": 63,
+  "loadMs": 6295,
+  "offload": [
+    "-ngl",
+    "auto",
+    "--fit",
+    "on",
+    "-fitt",
+    "1792",
+    "-fitc",
+    "2048"
+  ],
+  "details": [
+    "0.02.846.938 I load_tensors: offloaded 28/28 layers to GPU",
+    "0.02.846.943 I load_tensors:   CPU_Mapped model buffer size =   112.50 MiB",
+    "0.02.846.944 I load_tensors:   CPU_Mapped model buffer size =   187.00 MiB",
+    "0.02.846.945 I load_tensors:   CPU_Mapped model buffer size =     4.51 MiB",
+    "0.02.846.945 I load_tensors:   CPU_Mapped model buffer size =   385.00 MiB",
+    "0.02.846.946 I load_tensors:   CPU_Mapped model buffer size =   385.00 MiB",
+    "0.02.846.946 I load_tensors:   CPU_Mapped model buffer size =   385.00 MiB",
+    "0.02.846.948 I load_tensors:        CUDA0 model buffer size =  8421.47 MiB",
+    "0.05.756.043 I llama_kv_cache:      CUDA0 KV buffer size =   540.00 MiB",
+    "0.05.771.786 I sched_reserve:      CUDA0 compute buffer size =   256.51 MiB",
+    "0.05.968.034 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 2048, kv_unified = 'false'"
+  ]
+}
