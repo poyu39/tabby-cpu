@@ -13,7 +13,8 @@ $root = $PSScriptRoot
 $llamaExe = Join-Path $root '.runtime/llama.cpp/llama-server.exe'
 $tabbyExe = Join-Path $root '.runtime/tabby/tabby_x86_64-windows-msvc-cpu/tabby.exe'
 $nodeExe = Join-Path $root '.runtime/node.exe'
-$model = Join-Path $root 'models/Qwen2.5-Coder-1.5B-Q4_K_M.gguf'
+$modelName = 'Qwen2.5-Coder-7B'
+$model = Join-Path $root "models/$modelName.Q4_K_M.gguf"
 $embed = Join-Path $root 'models/nomic/ggml/model-00001-of-00001.gguf'
 $logDir = Join-Path $root '.runtime/logs'
 $llamaUrl = 'http://127.0.0.1:8081'
@@ -44,7 +45,7 @@ function Wait-Ready($Process, $Url, $Log) {
 }
 
 $argsLlama = @(
-    '-m', ('"{0}"' -f $model), '--alias', 'Qwen2.5-Coder-1.5B',
+    '-m', ('"{0}"' -f $model), '--alias', $modelName,
     '--host', '127.0.0.1', '--port', '8081', '--cors-origins', 'localhost', '--no-webui',
     '--device', 'none', '-c', '2048', '-np', '1', '-t', $Threads, '-tb', $BatchThreads
 )
@@ -71,6 +72,7 @@ Copy-Item -LiteralPath (Join-Path $root 'tabby/config.toml') -Destination $env:T
 $llama = $tabby = $proxy = $null
 
 try {
+    Write-Host "Loading $modelName Q4_K_M on CPU"
     $llama = Start-Process -FilePath $llamaExe -ArgumentList $argsLlama -WorkingDirectory $root -WindowStyle Hidden -PassThru `
         -RedirectStandardOutput (Join-Path $logDir 'llama.out.log') -RedirectStandardError (Join-Path $logDir 'llama.err.log')
     Wait-Ready $llama "$llamaUrl/health" (Join-Path $logDir 'llama.err.log')

@@ -2,7 +2,7 @@
 [model.completion.http]
 kind = "llama.cpp/completion"
 api_endpoint = "http://127.0.0.1:8081"
-model_name = "Qwen2.5-Coder-1.5B"
+model_name = "Qwen2.5-Coder-7B"
 prompt_template = "<|fim_prefix|>{prefix}<|fim_suffix|>{suffix}<|fim_middle|>"
 additional_stop_words = ["<|endoftext|>", "<|fim_prefix|>", "<|fim_suffix|>", "<|fim_middle|>", "<|fim_pad|>", "<|repo_name|>", "<|file_sep|>"]
 

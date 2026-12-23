@@ -53,8 +53,8 @@ $null = Get-Asset `
     'models/nomic/ggml/model-00001-of-00001.gguf' `
     '3e24342164b3d94991ba9692fdc0dd08e3fd7362e0aacc396a9a5c54a544c3b7'
 $null = Get-Asset `
-    'https://huggingface.co/tensorblock/Qwen2.5-Coder-1.5B-GGUF/resolve/f513fa231ace3a530793e1a5449db2de003ac756/Qwen2.5-Coder-1.5B-Q4_K_M.gguf?download=true' `
-    'models/Qwen2.5-Coder-1.5B-Q4_K_M.gguf' `
-    '3ccaae0f0c8b3d1d51e1338a9bc2dad6d6d93bfd89269624df4ba9a1b918f6f8'
+    'https://huggingface.co/QuantFactory/Qwen2.5-Coder-7B-GGUF/resolve/16ba6b11abac189c8f28fa0ddfa5619c4243a0db/Qwen2.5-Coder-7B.Q4_K_M.gguf?download=true' `
+    'models/Qwen2.5-Coder-7B.Q4_K_M.gguf' `
+    '06464f568e707c24e1decee3827a0fae01071734f054892a1f3ec071099f1794'
 
 Write-Host 'Setup complete. Run .\start.ps1 -Check to verify completion.'
