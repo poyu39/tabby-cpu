@@ -1,6 +1,7 @@
 /.runtime/
 /models/
 /adapters/
+/bench/results/*.part
 
 /pokemon/KEIL/obj/
 /pokemon/KEIL/lst/

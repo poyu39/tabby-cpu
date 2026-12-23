@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NUC140 程式補全實驗</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 var(--font-sans,system-ui);color:var(--foreground,inherit);font-variant-numeric:tabular-nums}
+.controls, .heading, .inspect{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.heading{justify-content:space-between;margin:10px 0 4px}
+.controls{justify-content:flex-start}
+select,button{font:inherit;color:inherit;cursor:pointer}
+select{max-width:100%;padding:5px;background:var(--background,Canvas);border:1px solid var(--border,#8887);border-radius:6px}
+button{display:block;width:100%;text-align:left;padding:0 2px;border:0;background:transparent;white-space:nowrap}
+tr.active button{color:var(--chart-1,#3075b7);font-weight:700}
+table{border-collapse:collapse;table-layout:fixed;width:100%}
+th{font-weight:500;text-align:center}
+th:first-child{text-align:left;width:26%}
+td,th{padding:4px 3px}
+th, .device, .detail{border-bottom:1px solid var(--border,#8885)}
+.device{font-size:12px;color:var(--muted-foreground,#868686);padding-top:10px}
+td:not(:first-child){text-align:center}
+.bar{line-height:24px;position:relative;isolation:isolate;font-size:13px}
+.bar:before{content:'';position:absolute;inset:0 auto 0 0;border-radius:3px;background:var(--ink);opacity:.24;width:var(--pct);z-index:-1}
+tr:hover,.active{background:color-mix(in srgb,currentColor 4%,transparent)}
+.muted,small{font-size:12px;color:var(--muted-foreground,#808080)}
+.inspect{margin:16px 0 8px}
+code,.output{font:13px/1.55 var(--font-mono,monospace);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+code{display:block;margin:4px 0}
+.detail{display:grid;grid-template-columns:75px 42px minmax(0,1fr);gap:4px;padding:4px 0;align-items:center}
+.ok{color:var(--success,#218568);font-weight:600}
+.weights{display:flex;height:14px;border-radius:3px;overflow:hidden}
+.weights i,.key:before{background:var(--chart-1,#3184cf)}
+.weights i+i,.host:before{background:var(--chart-3,#cc8b26)}
+.key:before{content:'';width:9px;height:9px;display:inline-block;margin-right:4px;border-radius:2px}
+#memory .heading{margin-top:16px}
+#memory td{font-size:12px;padding-block:2px}
+#memory td:last-child{text-align:right}
+#memory td:nth-child(2){width:45%}
+@media(max-width:540px){body,button,select,th{font-size:12px}th:first-child{width:31%}td,th{padding:3px 1px}.bar{font-size:12px}.detail{grid-template-columns:55px 32px minmax(0,1fr)}}
+</style>
+<div class="controls">
+<select id="metric" aria-label="指標">
+<option value="0">整段正確</option><option value="4">半秒內整段正確</option>
+<option value="1">首個名稱正確</option><option value="3">只看首行</option>
+<option value="2">C 語法通過</option><option value="5">延遲中位數</option><option value="6">延遲 P95</option>
+</select>
+<select id="group" aria-label="題組">
+<option value="main">主試驗 · 全部</option><option value="local">一般邏輯</option>
+<option value="library">Library API</option><option value="pdf">手冊腳位</option>
+<option value="both">板子與 SDK</option><option value="hint">另測 · 加上 // LCD</option>
+<option value="line">另測 · 補到行尾</option>
+</select>
+</div>
+<div class="heading"><strong id="caption"></strong><small>點選模型可查看逐題輸出</small></div>
+<table>
+<thead><tr><th>模型</th><th>全關</th><th>Library</th><th>PDF</th><th>全開</th></tr></thead>
+<tbody id="rows"></tbody>
+</table>
+<div class="muted">Qwen2.5 的所有層都在顯卡上執行。DeepSeek 16B 由顯卡與 CPU 分擔。14B 和 16B 都使用 Q4_K_M。</div>
+<section id="memory">
+<div class="heading"><strong>模型權重分配 · GiB</strong>
+<small><span class="key">顯卡</span> ＋ <span class="key host">主記憶體</span></small></div>
+<table aria-label="模型權重分配"><tbody id="buffers"></tbody></table>
+<small>長條為 llama.cpp 配置的權重，不含運算空間。點選模型可看整卡峰值。</small>
+</section>
+<div class="inspect"><b id="selected"></b><select id="sample" aria-label="題目"></select></div>
+<div class="muted" id="usage"></div>
+<code id="line"></code>
+<div id="expected"></div>
+<div id="details"></div>
+<small>▰ 是缺口，↵ 是換行。✓ 表示符合所選指標，長輸出只顯示開頭。</small>
+<script>
+const {names,runs,samples,data,hardware} = /*DATA*/null
+const $ = id => document.getElementById(id)
+const modes = ['none','lib','pdf','both']
+const labels = ['全關','Library','PDF','全開']
+const colors = ['var(--muted-foreground,#888)','var(--chart-1,#3184cf)','var(--chart-3,#cc8b26)','var(--chart-2,#199478)']
+let chosen = runs[0]
+function show() {
+    const t = samples.find(t => t.id === $('sample').value)
+    const h = hardware[chosen]
+    const gib = n => (n/1024).toFixed(2)
+    $('usage').textContent = h ? '整卡峰值 ' + gib(h.peakMiB) + ' GiB　最低可用顯存 ' + gib(h.minFreeMiB) +
+        ' GiB　最低可用 RAM ' + gib(h.minHostFreeMiB) + ' GiB' : ''
+    $('selected').textContent = names[chosen] + ' · GPU'
+    $('line').textContent = t.line
+    $('expected').textContent = '原碼填入「' + t.answer + '」'
+    $('details').replaceChildren()
+    modes.forEach((m,i) => {
+        const [score,ms,text] = data[chosen][m + '/' + t.id]
+        const val = score[+$('metric').value]
+        const row = document.createElement('div')
+        row.className = 'detail'
+        const name = document.createElement('span'), status = document.createElement('span'), out = document.createElement('span')
+        name.textContent = labels[i]
+        status.textContent = val === undefined ? ms : val==='1' ? '✓' : val==='0' ? '×' : '—'
+        status.className = val==='1' ? 'ok' : 'muted'
+        out.className = 'output'
+        out.title = out.textContent = text || '（空白）'
+        row.append(name,status,out)
+        $('details').append(row)
+    })
+}
+function render() {
+    const metric = +$('metric').value, group = $('group').value
+    const subset = samples.filter(t => group==='main' ? !['hint','line'].includes(t.group) : t.group===group)
+    const previous = $('sample').value || 'main.c:234'
+    $('sample').replaceChildren(...subset.map(t => new Option(t.id,t.id)))
+    if (subset.some(t => t.id === previous)) $('sample').value = previous
+    const timing = metric>=5
+    const tbody = $('rows')
+    tbody.replaceChildren()
+    $('buffers').replaceChildren()
+    const maxSize = Math.max(...runs.map(r => hardware[r].cudaModelMiB + hardware[r].hostModelMiB))
+    for (const run of runs) {
+        const h = hardware[run]
+        const row = $('buffers').insertRow()
+        row.className = run===chosen ? 'active' : ''
+        const b = document.createElement('button')
+        b.textContent = names[run]
+        b.onclick = () => {chosen=run;render()}
+        row.insertCell().append(b)
+        const chart = document.createElement('div')
+        chart.className = 'weights'
+        const parts = [h.cudaModelMiB,h.hostModelMiB]
+        for (const n of parts) {
+            const bar = document.createElement('i')
+            bar.style.width = n / maxSize * 100 + '%'
+            chart.append(bar)
+        }
+        row.insertCell().append(chart)
+        row.insertCell().textContent = parts.map(n => (n/1024).toFixed(2)).join(' + ')
+    }
+    const heading = tbody.insertRow().insertCell()
+    heading.colSpan = 5
+    heading.className = 'device'
+    heading.textContent = 'GPU · RTX 3080 Ti'
+    const values = runs.map(run => modes.map(m => {
+        const obs = subset.map(t => data[run][m+'/'+t.id])
+        const a = timing ? obs.map(r => r[1]).sort((a,b) => a-b) : obs.map(r => r[0][metric]).filter(s => s!=='-')
+        const mid = Math.floor(a.length/2)
+        const ms = metric===6 ? a[Math.ceil(a.length*.95)-1] : (a[mid]+a[Math.floor((a.length-1)/2)])/2
+        return [timing ? ms : a.filter(x => x==='1').length, a.length]
+    }))
+    const n = values[0][0][1]
+    const max = timing ? Math.max(...values.flat().map(v => v[0])) : n
+    $('caption').textContent = timing ? '毫秒 · 越短越快' : n ? (metric===2 ? '通過題數' : '答對題數') + ' / ' + n + ' 題' : '這組沒有適用的題目'
+    runs.forEach((run,j) => {
+        const row = tbody.insertRow()
+        const button = document.createElement('button')
+        button.textContent = names[run]
+        button.onclick = () => {chosen=run;render()}
+        row.className = run===chosen ? 'active' : ''
+        row.insertCell().append(button)
+        values[j].forEach(([v,count],i) => {
+            const bar = document.createElement('div')
+            bar.className = 'bar'
+            bar.style.setProperty('--ink',colors[i])
+            bar.style.setProperty('--pct', (max ? v/max*100 : 0) + '%')
+            bar.textContent = count ? Math.round(v) : '—'
+            row.insertCell().append(bar)
+        })
+    })
+    show()
+}
+$('metric').onchange = $('group').onchange = render
+$('sample').onchange = show
+render()
+</script>
+</html>
