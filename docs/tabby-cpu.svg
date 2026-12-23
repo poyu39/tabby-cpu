@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <title>Tabby CPU</title>
+  <g stroke="#252539" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <path stroke-width="14" d="M10 46H118M10 68H118M10 90H118M42 104V118M64 104V118M86 104V118"/>
+    <path stroke="#a6b5c8" stroke-width="4" d="M10 46H118M10 68H118M10 90H118M42 104V118M64 104V118M86 104V118"/>
+    <path fill="#ffb64c" d="M20 88V15Q20 5 29 10L51 24H77L99 10Q108 5 108 15V88Q108 106 90 106H38Q20 106 20 88Z"/>
+    <path fill="#ed7629" stroke="none" d="M30 22L43 30L30 36ZM98 22L85 30L98 36ZM47 27H55V35A4 4 0 0 1 47 35ZM60 27H68V38A4 4 0 0 1 60 38ZM73 27H81V35A4 4 0 0 1 73 35Z"/>
+    <rect x="27" y="46" width="74" height="32" rx="12" fill="#252539" stroke="none"/>
+    <path fill="none" stroke="#6df3c7" d="M39 55L47 62L39 69"/>
+    <path stroke="#faf6ec" d="M56 69H67"/>
+    <path fill="#ffca52" stroke="none" d="M83 50Q85 60 94 62Q85 64 83 74Q81 64 72 62Q81 60 83 50"/>
+    <path fill="none" stroke-width="5" d="M52 85a6 6 0 0 0 12 0a6 6 0 0 0 12 0"/>
+  </g>
+</svg>
