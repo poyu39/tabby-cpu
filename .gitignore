@@ -1,0 +1,8 @@
+/.runtime/
+/models/
+/adapters/
+
+/pokemon/KEIL/obj/
+/pokemon/KEIL/lst/
+/pokemon/KEIL/*.uvgui.*
+/pokemon/KEIL/Nu_Link_Driver.ini

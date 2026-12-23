@@ -1,0 +1,26 @@
+{
+    "configurations": [
+        {
+            "name": "Keil",
+            "compilerPath": "${env:LOCALAPPDATA}/Keil_v5/ARM/ARMCLANG/bin/armclang.exe",
+            "compilerArgs": [
+                "--target=arm-arm-none-eabi",
+                "-mcpu=cortex-m0"
+            ],
+            "intelliSenseMode": "windows-clang-arm",
+            "includePath": [
+                "${workspaceFolder}/Library/CMSIS/Include",
+                "${workspaceFolder}/Library/StdDriver/inc",
+                "${workspaceFolder}/Library/Device/Nuvoton/NUC100Series/Include",
+                "${workspaceFolder}/Library/Nu-LB-NUC140/Include",
+                "${workspaceFolder}/pokemon",
+                "${workspaceFolder}/Library"
+            ],
+            "defines": [
+                "DEBUG_ENABLE_SEMIHOST"
+            ],
+            "cStandard": "c99"
+        }
+    ],
+    "version": 4
+}

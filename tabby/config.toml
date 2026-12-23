@@ -1,0 +1,16 @@
+# Qwen 補全由獨立的 llama.cpp 處理。
+[model.completion.http]
+kind = "llama.cpp/completion"
+api_endpoint = "http://127.0.0.1:8081"
+model_name = "Qwen2.5-Coder-1.5B"
+prompt_template = "<|fim_prefix|>{prefix}<|fim_suffix|>{suffix}<|fim_middle|>"
+additional_stop_words = ["<|endoftext|>", "<|fim_prefix|>", "<|fim_suffix|>", "<|fim_middle|>", "<|fim_pad|>", "<|repo_name|>", "<|file_sep|>"]
+
+[model.embedding.local]
+model_id = "models/nomic/"
+parallelism = 1
+num_gpu_layers = 0
+
+[completion]
+max_input_length = 1536
+max_decoding_tokens = 48
