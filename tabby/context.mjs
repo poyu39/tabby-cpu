@@ -19,6 +19,7 @@ export function buildIndex() {
     const active = new Set(Array.from(project.matchAll(/<FilePath>([^<]+)\.c<\/FilePath>/gi),
         match => win32.basename(match[1]).toLowerCase()))
     const symbols = []
+    const functions = new Set()
     let current, lines
     for (const row of tags.trim().split('\n')) {
         const { name, path, kind, line, end, file } = JSON.parse(row)
@@ -34,12 +35,13 @@ export function buildIndex() {
         if (kind === 'function') body = body.split('{')[0].trim() + ';'
         if (!body.includes(name) || body.length > 220 || body.endsWith('\\')) continue
         if (kind === 'macro' && body.endsWith(' ' + name)) continue
+        if (kind === 'function' || kind === 'prototype') functions.add(name)
         const module = win32.parse(path).name.toLowerCase()
         const priority = (active.has(module) ? 8 : 0) + (header ? 4 : 0) + (kind === 'macro' ? 0 : 2)
         symbols.push({ name, key: name.toLowerCase(), path, module, body, priority })
     }
     console.log('Indexed', files.length, 'Library files,', symbols.length, 'symbols')
-    return { symbols, board: boardContext() }
+    return { symbols, functions, board: boardContext() }
 }
 
 export function addContext(request, { library, manuals }) {

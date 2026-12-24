@@ -43,6 +43,10 @@ sudo apt install curl ca-certificates xz-utils libgomp1 universal-ctags poppler-
 
 若未連線，在 VS Code 執行 `Tabby: Connect to Server...`，輸入 `http://127.0.0.1:8080`。
 
+連續打字或移動游標時，Tabby 可能取消舊請求，紀錄中會看到 `Fetching completion canceled`。停下後看最新一筆 `Provided inline completion items`，數字為 0 表示這次沒有可顯示的建議。
+
+為了減少 CPU 等待時間，代理程式收到 Tabby Agent 的 C/C++ 自動補全請求後會等 150 毫秒，略過已取消的請求。檢索後只送出游標前 6 行、後 3 行及相關片段。手動補全保留完整上下文。
+
 ## 啟動選項
 
 在 `./start.sh` 或 `.\start.ps1` 後加上選項，可搭配使用。

@@ -116,7 +116,7 @@ start_service() {
 echo "Loading ${model##*/} on CPU"
 start_service llama http://127.0.0.1:8081/health .runtime/llama.cpp/llama-server \
     -m "$model" --alias "$model_name" --host 127.0.0.1 --port 8081 --cors-origins localhost --no-webui \
-    --device none -c 2048 -np 1 -t "$threads" -tb "$batch_threads" "${lora[@]}"
+    --device none -c 2048 -np 1 --batch-size 64 -t "$threads" -tb "$batch_threads" "${lora[@]}"
 start_service tabby http://127.0.0.1:8082/v1/health .runtime/tabby/tabby \
     serve --device cpu --host 127.0.0.1 --port 8082 --no-webserver
 echo "Indexing enabled - Library: $library, PDF: $pdf"
