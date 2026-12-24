@@ -20,7 +20,14 @@ mkdirSync('bench/results', { recursive: true })
 process.env.TABBY_ROOT = root
 process.env.TABBY_MODEL_CACHE_ROOT = resolve(root, 'models')
 process.env.TABBY_DISABLE_USAGE_COLLECTION = '1'
-if (device === 'gpu') process.env.PATH = (process.env.CUDA_PATH_V12_4 ?? 'C:/Program Files/NVIDIA GPU Computing Toolkit/CUDA/v12.4') + '/bin;' + process.env.PATH
+const windows = process.platform === 'win32'
+const tabbyExe = windows ? '.runtime/tabby/tabby_x86_64-windows-msvc-cpu/tabby.exe' : '.runtime/tabby/tabby'
+const llamaDir = device === 'gpu' ? '.runtime/llama-cuda' : '.runtime/llama.cpp'
+const llamaExe = llamaDir + (windows ? '/llama-server.exe' : '/llama-server')
+if (windows && device === 'gpu') {
+    const cuda = process.env.CUDA_PATH_V12_4 ?? 'C:/Program Files/NVIDIA GPU Computing Toolkit/CUDA/v12.4'
+    process.env.PATH = cuda + '/bin;' + process.env.PATH
+}
 const library = buildIndex()
 const manuals = openManuals()
 // 留出整個 pokemon 專案，禁止用原始碼回填同檔或跨檔答案。
@@ -40,20 +47,29 @@ const tabby = 'http://127.0.0.1:' + (port + 1)
 const children = new Set()
 function stop() {
     for (const child of children) {
-        if (child.exitCode === null) spawnSync('taskkill.exe', ['/PID', String(child.pid), '/T', '/F'], {windowsHide:true})
+        if (!child.pid) continue
+        if (windows) {
+            if (child.exitCode === null) spawnSync('taskkill.exe', ['/PID', String(child.pid), '/T', '/F'], {windowsHide:true})
+        } else {
+            // detached 讓每個服務自成一組，包含 Tabby 的 embedding 子程序。
+            try { process.kill(-child.pid, 'SIGKILL') }
+            catch (error) { if (error.code !== 'ESRCH') throw error }
+        }
     }
     children.clear()
 }
 process.on('exit', stop)
 process.on('SIGINT', () => process.exit(130))
+process.on('SIGTERM', () => process.exit(143))
+process.on('SIGHUP', () => process.exit(129))
 
 async function start(exe, args, url, log) {
     const fd = openSync(log, 'w')
-    const proc = spawn(exe, args, { windowsHide: true, stdio: ['ignore', fd, fd] })
+    const proc = spawn(exe, args, { windowsHide: true, detached: !windows, stdio: ['ignore', fd, fd] })
     closeSync(fd)
     children.add(proc)
     const deadline = Date.now() + 600_000
-    while (Date.now() < deadline && proc.exitCode === null) {
+    while (Date.now() < deadline && proc.exitCode === null && proc.signalCode === null) {
         try {
             const r = await fetch(url, { signal: AbortSignal.timeout(1500) })
             if (r.ok) return proc
@@ -87,7 +103,7 @@ function monitor(log, completed) {
     const host = () => Math.round(freemem() / 1048576)
     const stats = { idleMiB, freeMiB, hostFreeMiB: host(), samples: 0, peakMiB: 0, minFreeMiB: freeMiB,
         minHostFreeMiB: host(), peakGpuPct: 0, peakTempC: 0 }
-    const sampler = spawn('nvidia-smi', [...query, '-lms', '500'], { windowsHide: true })
+    const sampler = spawn('nvidia-smi', [...query, '-lms', '500'], { windowsHide: true, detached: !windows })
     children.add(sampler)
     function record(used, free, util, temp, ram) {
         stats.samples++
@@ -149,8 +165,8 @@ async function run(model) {
         ...gpu ? ['--device', 'CUDA0', ...offload, ...expand ? ['-lv','4'] : []] : ['--device', 'none']]
     console.log('Starting', tag)
     const launch = performance.now()
-    const server = await start(gpu ? '.runtime/llama-cuda/llama-server.exe' : '.runtime/llama.cpp/llama-server.exe', args, llama + '/health', log + '.llama.log')
-    if (stats && ['q30','q32','next'].includes(id)) {
+    const server = await start(llamaExe, args, llama + '/health', log + '.llama.log')
+    if (windows && stats && ['q30','q32','next'].includes(id)) {
         // 載入後只回收這個子程序的快取頁面，避免 GPU 權重在 RAM 多留一份。
         const trim = spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass',
             '-File', 'bench/trim.ps1', String(server.pid)], { windowsHide: true, encoding: 'utf8' })
@@ -169,7 +185,7 @@ async function run(model) {
         const { tokens } = await post(llama + '/tokenize', { content: token, add_special: false, parse_special: true })
         assert.equal(tokens.length, 1, 'FIM token: ' + token)
     }
-    await start('.runtime/tabby/tabby_x86_64-windows-msvc-cpu/tabby.exe',
+    await start(tabbyExe,
         ['serve', '--device', 'cpu', '--host', '127.0.0.1', '--port', String(port + 1), '--no-webserver'], tabby + '/v1/health', log + '.tabby.log')
     const endpoint = tabby + '/v1/completions'
     await post(endpoint, input({file:'warmup.c', prefix:'int twice(int x) { return x * ', suffix:'; }'}, 'none'))

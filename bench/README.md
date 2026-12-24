@@ -36,7 +36,17 @@
 
 ## 從現有紀錄重建報告
 
-在專案根目錄執行以下指令，不會載入模型。語法檢查預設使用 Keil 的 armclang，安裝在其他位置時可指定 `$env:ARMCLANG`。缺少編譯器時，語法欄位會顯示無可用樣本。
+完成[專案安裝](../README.md#快速開始)後，在專案根目錄執行以下指令，不會載入模型。Windows 預設使用 Keil 的 armclang，兩個平台都可以用環境變數 `ARMCLANG` 指定編譯器路徑。缺少編譯器時，語法欄位會顯示無可用樣本。
+
+**Ubuntu**
+
+```bash
+./.runtime/node bench/audit.mjs
+./.runtime/node bench/score.mjs
+./.runtime/node bench/chart.mjs
+```
+
+**Windows**
 
 ```powershell
 .\.runtime\node.exe bench/audit.mjs
@@ -54,10 +64,27 @@
 
 以下指令會下載四組實驗權重並覆蓋同代號的測試結果。完成後再執行上方的重建指令。
 
+**Ubuntu** 需要支援 CUDA 12.8 的 NVIDIA 驅動程式和可用的 `nvidia-smi`。安裝腳本會下載對應的 llama.cpp 和 CUDA 執行庫。
+
+```bash
+./setup.sh
+./bench/setup.sh --extended
+./.runtime/node bench/run.mjs gpu q7r q7q8 q14 dsv2
+```
+
+**Windows**
+
 ```powershell
 .\setup.ps1
 .\bench\setup.ps1 -Extended
 .\.runtime\node.exe bench/run.mjs gpu q7r q7q8 q14 dsv2
 ```
 
-若只測一組，可用 `.\bench\setup.ps1 -Models q14` 和 `.\.runtime\node.exe bench/run.mjs gpu q14`。中斷後若模型、題庫與索引均未改動，可在單一模型的測試指令末尾加上 `--resume` 接續。
+若只測一組，Ubuntu 用 `./bench/setup.sh --models q14`，Windows 用 `.\bench\setup.ps1 -Models q14`，再將執行指令的模型清單改為 `q14`。中斷後若模型、題庫與索引均未改動，可在單一模型的測試指令末尾加上 `--resume` 接續。
+
+若只想在 Ubuntu 用 CPU 測試預設模型，執行以下指令。測試會沿用已下載的權重，結果寫入 `bench/results/q7-cpu.jsonl`，不會覆蓋 GPU 紀錄。
+
+```bash
+./bench/setup.sh --cpu-only --models q7
+./.runtime/node bench/run.mjs cpu q7
+```

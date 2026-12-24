@@ -1,13 +1,15 @@
 import { execFileSync } from 'node:child_process'
 import { readFileSync, readdirSync } from 'node:fs'
-import { parse } from 'node:path'
+import { win32 } from 'node:path'
 import { boardContext } from './nuc140.mjs'
+
+const ctags = process.platform === 'win32' ? '.runtime/ctags/ctags.exe' : '.runtime/ctags/ctags'
 
 export function buildIndex() {
     const files = readdirSync('Library', { recursive: true })
         .filter(file => /\.[ch]$/i.test(file))
         .map(file => 'Library/' + file.replaceAll('\\', '/'))
-    const tags = execFileSync('.runtime/ctags/ctags.exe', [
+    const tags = execFileSync(ctags, [
         '--options=NONE', '--output-format=json', '--sort=no', '--language-force=C',
         '--kinds-C=dfpx', '--fields=+ne-P', '-f', '-', '-L', '-'
     ], { input: files.join('\n') + '\n', encoding: 'utf8', maxBuffer: 16 * 1024 * 1024, windowsHide: true })
@@ -15,7 +17,7 @@ export function buildIndex() {
     // Keil 有編入的模組優先，例如 NewLCD 與 LCD。
     const project = readFileSync('pokemon/KEIL/Nu-LB-NUC140.uvproj', 'utf8')
     const active = new Set(Array.from(project.matchAll(/<FilePath>([^<]+)\.c<\/FilePath>/gi),
-        match => parse(match[1]).base.toLowerCase()))
+        match => win32.basename(match[1]).toLowerCase()))
     const symbols = []
     let current, lines
     for (const row of tags.trim().split('\n')) {
@@ -32,7 +34,7 @@ export function buildIndex() {
         if (kind === 'function') body = body.split('{')[0].trim() + ';'
         if (!body.includes(name) || body.length > 220 || body.endsWith('\\')) continue
         if (kind === 'macro' && body.endsWith(' ' + name)) continue
-        const module = parse(path).name.toLowerCase()
+        const module = win32.parse(path).name.toLowerCase()
         const priority = (active.has(module) ? 8 : 0) + (header ? 4 : 0) + (kind === 'macro' ? 0 : 2)
         symbols.push({ name, key: name.toLowerCase(), path, module, body, priority })
     }
@@ -63,7 +65,7 @@ function libraryContext(index, prefix, text, nearby, declarations, budget) {
     const words = new Set(nearby.match(/[a-z_]\w*/gi))
     const current = new Set(nearby.split('\n').at(-1).match(/[a-z_]\w*/gi))
     const includes = new Set(Array.from(prefix.matchAll(/#\s*include\s*["<]([^">]+)\.h[">]/gi),
-        match => parse(match[1]).base.toLowerCase()))
+        match => win32.basename(match[1]).toLowerCase()))
 
     // 游標上的半個名稱優先，其次才是附近的呼叫。
     let hits = []

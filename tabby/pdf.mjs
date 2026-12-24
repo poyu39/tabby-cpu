@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process'
 import { readdirSync, statSync } from 'node:fs'
 import { DatabaseSync } from 'node:sqlite'
 
-const pdftotext = '.runtime/poppler/poppler-26.09.0/Library/bin/pdftotext.exe'
+const pdftotext = process.platform === 'win32' ? '.runtime/poppler/poppler-26.09.0/Library/bin/pdftotext.exe' : 'pdftotext'
 
 export function openManuals() {
     const db = new DatabaseSync('.runtime/manuals.sqlite')
